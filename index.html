@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Social Feed</title>
+  <style media="screen">
+    :root {
+      --accent-color: #1d9bf0;
+      --inter-font: "Inter", sans-serif;
+      --blue-600: #2c3e50;
+      --blue-500: #3498db;
+      --white: #fff;
+      --black: #333;
+      --shadow-elevation: 0px 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    body {
+      font-family: var(--inter-font);
+      background-color: var(--white);
+      margin: 0;
+      padding: 0;
+    }
+
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background-color: var(--blue-600);
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    nav ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+    }
+
+    nav li {
+      margin-right: 20px;
+      font-size: 20px;
+    }
+
+    nav li a {
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    siderbar {
+      position: fixed;
+      top: 80px;
+      left: 0;
+      background-color: var(--white);
+      padding: 20px;
+      width: 250px;
+      height: calc(100vh - 80px);
+    }
+
+    siderbar ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    siderbar li {
+      margin-bottom: 15px;
+      font-size: 24px;
+    }
+
+    siderbar a {
+      text-decoration: none;
+      color: var(--accent-color);
+    }
+
+    main {
+      margin-top: 80px;
+      padding: 20px;
+      min-height: calc(100vh - 80px);
+    }
+
+    main header {
+      background-color: var(--blue-500);
+      padding: 15px;
+      color: var(--white);
+      text-align: center;
+    }
+
+    main .container {
+      max-width: 800px;
+      margin: 60px auto;
+      padding: 20px;
+      background-color: #fff;
+      box-shadow: var(--shadow-elevation);
+      border-radius: 4px;
+    }
+
+    main .timeline {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    main .timeline li {
+      margin-bottom: 20px;
+      padding: 20px;
+      border-bottom: 1px solid #d9d9d9;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    main .timeline img {
+      border-radius: 50%;
+      margin-right: 10px;
+    }
+
+    main .timeline .post-content {
+      flex: 1;
+    }
+
+    main .timeline .post-content h2 {
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    main .timeline .post-content p {
+      margin-bottom: 10px;
+    }
+
+    main .compose {
+      padding: 20px;
+    }
+
+    main .compose .textarea {
+      width: 100%;
+      height: 60px;
+      padding: 10px;
+      font-size: 18px;
+      overflow: hidden;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    main .compose .button {
+      background-color: var(--accent-color);
+      color: #fff;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    main .compose .button:hover {
+      background-color: #337ab7;
+    }
+
+    main .like {
+      font-size: 18px;
+      color: var(--blue-500);
+      cursor: pointer;
+    }
+
+    main .unfollow {
+      font-size: 18px;
+      color: var(--blue-500);
+      cursor: pointer;
+    }
+
+    main .follow {
+      font-size: 18px;
+      color: var(--blue-500);
+      cursor: pointer;
+    }
+
+    main .follow:hover {
+      text-decoration: underline;
+    }
+
+    main .post-footer {
+      margin-bottom: 20px;
+      padding: 10px;
+      border-top: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <ul>
+      <li><a href="#/">Timeline</a></li>
+      <li><a href="#/profile">Profile</a></li>
+      <li><a href="#/login">Login</a></li>
+    </ul>
+  </nav>
+  <aside class="siderbar">
+    <ul id="users">
+    </ul>
+  </aside>
+  <main>
+    <header>
+      <h1>Social Feed</h1>
+    </header>
+    <div class="container">
+      <div class="compose">
+        <textarea id="textarea" class="textarea" maxlength="280"></textarea>
+        <button class="button" id="post-button">Post</button>
+        <p id="char-count">280</p>
+      </div>
+      <ul id="timeline" class="timeline">
+      </ul>
+      <div id="profile" style="display: none;">
+        <h2 id="username"></h2>
+        <button class="unfollow" id="unfollow-btn">Unfollow</button>
+        <button class="follow" id="follow-btn">Follow</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const users = [
+      { id: 1, name: "John Doe", posts: [] },
+      { id: 2, name: "Jane Doe", posts: [] },
+      { id: 3, name: "Bob Smith", posts: [] },
+      { id: 4, name: "Alice Johnson", posts: [] },
+      { id: 5, name: "Mike Brown", posts: [] },
+      { id: 6, name: "Emily Davis", posts: [] },
+      { id: 7, name: "David Lee", posts: [] },
+      { id: 8, name: "Sarah Taylor", posts: [] },
+      { id: 9, name: "Kevin White", posts: [] },
+      { id: 10, name: "Lisa Miller", posts: [] }
+    ];
+
+    const posts = [
+      { id: 1, content: "Hello world!", userId: 1 },
+      { id: 2, content: "Foo bar baz qux", userId: 2 },
+      { id: 3, content: "Quux quuz quuz", userId: 3 },
+      { id: 4, content: "Qux qua", userId: 4 },
+      { id: 5, content: "Bar baz", userId: 5 },
+      { id: 6, content: "Qux qua", userId: 6 },
+      { id: 7, content: "Quuz quuz", userId: 7 },
+      { id: 8, content: "Quux quux", userId: 8 },
+      { id: 9, content: "Baz bar", userId: 9 },
+      { id: 10, content: "Foo quux", userId: 10 },
+      { id: 11, content: "Quux quuz", userId: 1 },
+      { id: 12, content: "Baz bar", userId: 2 },
+      { id: 13, content: "Quux quux", userId: 3 },
+      { id: 14, content: "Foo bar", userId: 4 },
+      { id: 15, content: "Qux qua", userId: 5 },
+      { id: 16, content: "Baz quux", userId: 6 },
+      { id: 17, content: "Quux quuz", userId: 7 },
+      { id: 18, content: "Baz bar", userId: 8 },
+      { id: 19, content: "Foo quux", userId: 9 },
+      { id: 20, content: "Quux quuz", userId: 10 }
+    ];
+
+    const timeline = document.getElementById("timeline");
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const session = localStorage.getItem("session");
+      if (session) {
+        const user = JSON.parse(session);
+        users.forEach((u) => {
+          const likes = document.createElement("div");
+          likes.textContent = "Like";
+          likes.className = "like";
+          likes.dataset.userId = user.id;
+          likes.dataset.postId = 13;
+          timeline.appendChild(likes);
+        });
+      } else {
+        const loginBtn = document.getElementById("login-btn");
+        loginBtn.style.display = "block";
+      }
+
+      users.forEach((user) => {
+        const userNode = document.createElement("li");
+        userNode.dataset.userId = user.id;
+        const userName = document.createElement("span");
+        userName.textContent = user.name;
+        userNode.appendChild(userName);
+        const followBtn = document.createElement("button");
+        followBtn.dataset.userId = user.id;
+        followBtn.textContent = "Follow";
+        followBtn.className = "follow";
+        userNode.appendChild(followBtn);
+        document.getElementById("users").appendChild(userNode);
+      });
+
+      users.forEach((user) => {
+        const postNode = document.createElement("li");
+        postNode.dataset.userId = user.id;
+        const postImage = document.createElement("img");
+        postImage.src = `https://picsum.photos/200/300`;
+        postImage.alt = "Post image";
+        postNode.appendChild(postImage);
+        const postContent = document.createElement("div");
+        postContent.className = "post-content";
+        postNode.appendChild(postContent);
+        const postHeader = document.createElement("h2");
+        postHeader.textContent = user.name;
+        postContent.appendChild(postHeader);
+        const postText = document.createElement("p");
+        postText.textContent = user.name + " just posted";
+        postContent.appendChild(postText);
+        const likeBtn = document.createElement("button");
+        likeBtn.textContent = "Like";
+        likeBtn.className = "like";
+        postContent.appendChild(likeBtn);
+        postNode.appendChild(postNode);
+        timeline.appendChild(postNode);
+      });
+
+      const textarea = document.getElementById("textarea");
+      const postButton = document.getElementById("post-button");
+      const charCount = document.getElementById("char-count");
+      const timelineContainer = document.getElementById("timeline-container");
+
+      postButton.addEventListener("click", () => {
+        const content = textarea.value;
+        const userId = localStorage.getItem("userId");
+        if (!userId) return;
+        const user = users.find((u) => u.id === parseInt(userId));
+        if (!user) return;
+        const post = {
+          id: Date.now(),
+          content,
+          userId
+        };
+        const newNode = document.createElement("li");
+        newNode.dataset.userId = user.id;
+        const postImage = document.createElement("img");
+        postImage.src = `https://picsum.photos/200/300`;
+        postImage.alt = "Post image";
+        newNode.appendChild(postImage);
+        const postContent = document.createElement("div");
+        postContent.className = "post-content";
+        newNode.appendChild(postContent);
+        const postHeader = document.createElement("h2");
+        postHeader.textContent = user.name;
+        postContent.appendChild(postHeader);
+        const postText = document.createElement("p");
+        postText.textContent = content;
+        postContent.appendChild(postText);
+        const likeBtn = document.createElement("button");
+        likeBtn.textContent = "Like";
+        likeBtn.className = "like";
+        postContent.appendChild(likeBtn);
+        newNode.appendChild(newNode);
+        newNode.appendChild(newNode);
+        timeline.appendChild(newNode);
+
+        if (content.length > 280) {
+          showToast("Post is too long!", "error");
+          return;
+        }
+
+        const session = localStorage.getItem("session");
+        if (session) {
+          const user = JSON.parse(session);
+          user.posts.push(post);
+          localStorage.setItem("session", JSON.stringify(user));
+        } else {
+          user.posts.push(post);
+          localStorage.setItem("userId", userId);
+        }
+      });
+
+      const getUser = async () => {
+        const res = await fetch("/api/users");
+        const users = await res.json();
+        const session = localStorage.getItem("session");
+        if (session) {
+          const currentUser = JSON.parse(session);
+          return users.find((user) => user.id === currentUser.id);
+        } else {
+          return null;
+        }
+      };
+
+      getUser().then((user) => {
+        if (user) {
+          const navLinks = document.querySelectorAll("nav a");
+          navLinks.forEach((link) => {
+            if (link.href === "#/profile") {
+              link.textContent = "Profile";
+              link.classList.remove("active");
+            } else {
+              link.classList.remove("active");
+            }
+          });
+          document.title = `Profile: ${user.name}`;
+        }
+      });
+    });
+
+    function showToast(msg, type = "success") {
+      const toastContainer = document.getElementById("toast-container");
+      if (!toastContainer) {
+        const toastContainer = document.createElement("div");
+        toastContainer.id = "toast-container";
+        document.body.appendChild(toastContainer);
+      }
+
+      const toast = document.createElement("div");
+      toast.className = "toast toast-" + type;
+      toast.textContent = msg;
+      toastContainer.appendChild(toast);
+
+      setTimeout(() => {
+        toast.remove();
+      }, 3000);
+    }
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/inter-ui@1.0.1/dist/inter-ui.min.js"></script>
+  <style>
+    /* Import Inter UI CSS */
+    @import "https://cdn.jsdelivr.net/npm/inter-ui@1.0.1/dist/inter-ui.min.css";
+  </style>
+</body>
+</html>
+```
+
+Note: I assume you have a backend server running at `http://localhost:3000/api/users`. This is just a placeholder and should be replaced with your actual backend implementation.
